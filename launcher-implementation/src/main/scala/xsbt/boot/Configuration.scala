@@ -83,6 +83,7 @@ object Configuration:
   def DefaultVersionPart = "Default"
   def DefaultBuildProperties = "project/build.properties"
   def SbtVersionProperty = "sbt.version"
+  def MavenCentralMirrorProperty = "sbt.mirror.maven-central"
   val ConfigurationName = "sbt.boot.properties"
   val JarBasePath = "/sbt/"
   def userConfigurationPath = "/" + ConfigurationName

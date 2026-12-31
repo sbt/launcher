@@ -61,11 +61,15 @@ final case class LaunchConfiguration(
       newScalaVersion: String,
       newAppVersion: String,
       newAppName: String,
-      classifiers0: Classifiers
+      classifiers0: Classifiers,
+      mavenCentralMirror: Option[String]
   ) =
     LaunchConfiguration(
       Value.Explicit(newScalaVersion),
-      ivyConfiguration.copy(classifiers = classifiers0),
+      ivyConfiguration.copy(
+        classifiers = classifiers0,
+        mavenCentralMirror = mavenCentralMirror
+      ),
       app.withVersion(Value.Explicit(newAppVersion)).withName(Value.Explicit(newAppName)),
       boot,
       logging,
@@ -106,10 +110,10 @@ final case class IvyOptions(
     classifiers: Classifiers,
     repositories: List[Repository.Repository],
     checksums: List[String],
-    isOverrideRepositories: Boolean
+    isOverrideRepositories: Boolean,
+    mavenCentralMirror: Option[String] = None
 ):
-  def map(f: File => File) =
-    IvyOptions(ivyHome.map(f), classifiers, repositories, checksums, isOverrideRepositories)
+  def map(f: File => File) = copy(ivyHome = ivyHome.map(f))
 
 enum Value[A1]:
   case Explicit(value: A1) extends Value[A1]

@@ -20,7 +20,8 @@ final class UpdateConfiguration(
     val scalaOrg: String,
     val scalaVersion: Option[String],
     val repositories: List[xsbti.Repository],
-    val checksums: List[String]
+    val checksums: List[String],
+    val mavenCentralMirror: Option[String]
 ):
   val resolutionCacheBase = new File(bootDirectory, "resolution-cache")
   def getScalaVersion = scalaVersion match
