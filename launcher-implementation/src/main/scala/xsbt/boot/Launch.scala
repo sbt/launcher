@@ -269,7 +269,8 @@ class Launch private[xsbt] (
       scalaOrg,
       version,
       repositories,
-      checksumsList
+      checksumsList,
+      ivyOptions.mavenCentralMirror
     )
 
   final def getAppProvider(

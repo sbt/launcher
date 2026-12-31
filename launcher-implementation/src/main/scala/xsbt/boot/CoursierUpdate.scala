@@ -12,7 +12,7 @@ import coursier.core.{ Publication, Repository }
 import coursier.credentials.{ DirectCredentials, Password }
 import coursier.ivy.IvyRepository
 import coursier.maven.MavenRepository
-import coursier.params.ResolutionParams
+import coursier.params.{ MavenMirror, Mirror, ResolutionParams }
 import coursier.version.VersionConstraint
 import java.io.{ File, FileWriter, PrintWriter }
 import java.nio.file.{ Files, StandardCopyOption }
@@ -72,6 +72,10 @@ class CousierUpdate(config: UpdateConfiguration):
       _.addCredentials(_)
     }
     cache
+
+  private def mirrors: Seq[Mirror] =
+    config.mavenCentralMirror.toList.map(MavenMirror(_, Repositories.central.root)) :::
+      Resolve.defaultMirrors.toList
 
   def apply(target: UpdateTarget, reason: String): UpdateResult =
     try update(target, reason)
@@ -195,7 +199,12 @@ class CousierUpdate(config: UpdateConfiguration):
           case _ =>
             ResolutionParams()
     val r: Resolution = Resolve()
-      .copy(cache = coursierCache, repositories = repos, resolutionParams = params)
+      .copy(
+        cache = coursierCache,
+        repositories = repos,
+        mirrors = mirrors,
+        resolutionParams = params
+      )
       .addDependencies(deps*)
       .run()
     val actualScalaVersion = detectScalaVersion(r.dependencySet.set)
@@ -224,6 +233,7 @@ class CousierUpdate(config: UpdateConfiguration):
       .withCache(coursierCache)
       .addDependencies(deps*)
       .withRepositories(repos)
+      .withMirrors(mirrors)
       .withResolutionParams(params)
       .run()
     downloadedJars foreach { downloaded =>

@@ -22,7 +22,17 @@ final class ResolveValues(conf: LaunchConfiguration):
     val appVersion = resolve(app.version)
     val appName = resolve(app.name)
     val classifiers = resolveClassifiers(ivyConfiguration.classifiers)
-    withNameAndVersions(scalaVersion, appVersion, appName, classifiers)
+    withNameAndVersions(scalaVersion, appVersion, appName, classifiers, mavenCentralMirror)
+
+  /** The system property wins over the properties file; setting it to blank disables the mirror. */
+  private def mavenCentralMirror: Option[String] =
+    val key = Configuration.MavenCentralMirrorProperty
+    if conf.ivyConfiguration.isOverrideRepositories then None
+    else
+      val mirror = sys.props.get(key).orElse(Option(properties.getProperty(key))).flatMap(trim)
+      mirror.foreach: url =>
+        if !url.startsWith("https://") then Pre.error(s"$key must be an https URL, but was '$url'")
+      mirror
   def resolveClassifiers(classifiers: Classifiers): Classifiers =
     import ConfigurationParser.readIDs
     // the added "" ensures that the main jars are retrieved
